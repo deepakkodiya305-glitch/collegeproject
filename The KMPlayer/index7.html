@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Currency Converter</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background-color: #f9f9f9;
+      color: #333;
+      transition: background-color 0.3s, color 0.3s;
+    }
+    body.dark {
+      background-color: #1e1e1e;
+      color: #f1f1f1;
+    }
+    .toggle {
+      text-align: right;
+      margin-bottom: 10px;
+    }
+    h1 {
+      text-align: center;
+    }
+    .input-section {
+      max-width: 400px;
+      margin: auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      transition: background 0.3s;
+    }
+    body.dark .input-section {
+      background: #2e2e2e;
+    }
+    .flex-row {
+      display: flex;
+      justify-content: space-between;
+      margin: 15px 0;
+    }
+    .flex-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    label {
+      margin-bottom: 5px;
+    }
+    select, input {
+      padding: 5px;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+    }
+    button {
+      display: block;
+      width: 100%;
+      padding: 10px;
+      margin-top: 15px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    .result {
+      text-align: center;
+      font-size: 18px;
+      margin-top: 20px;
+    }
+    .history {
+      max-width: 400px;
+      margin: 30px auto;
+      background: #fff;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    body.dark .history {
+      background: #2e2e2e;
+    }
+    .history-list {
+      margin-top: 10px;
+      max-height: 200px;
+      overflow-y: auto;
+      font-size: 14px;
+    }
+    .history-item {
+      margin: 5px 0;
+      padding: 5px;
+      border-bottom: 1px solid #ccc;
+    }
+  </style>
+</head>
+<body>
+  <!-- Dark Mode Toggle -->
+  <div class="toggle">
+    <button onclick="toggleMode()">🌙 Dark/Light</button>
+  </div>
+
+  <h1>🌍 Currency Converter</h1>
+
+  <!-- Input Section -->
+  <div class="input-section">
+    <input type="number" id="amount" placeholder="Enter amount" />
+
+    <div class="flex-row">
+      <div class="flex-col">
+        <label>From</label>
+        <div class="currency-select">
+          <img id="fromFlag" src="https://flagsapi.com/US/flat/32.png" />
+          <select id="fromCurrency" onchange="updateFlag('from')">
+            <option value="USD" data-flag="US">USD - US Dollar</option>
+            <option value="INR" data-flag="IN">INR - Indian Rupee</option>
+            <option value="EUR" data-flag="EU">EUR - Euro</option>
+            <option value="GBP" data-flag="GB">GBP - British Pound</option>
+            <option value="JPY" data-flag="JP">JPY - Japanese Yen</option>
+            <option value="AUD" data-flag="AU">AUD - Australian Dollar</option>
+            <option value="CAD" data-flag="CA">CAD - Canadian Dollar</option>
+            <option value="CNY" data-flag="CN">CNY - Chinese Yuan</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex-col">
+        <label>To</label>
+        <div class="currency-select">
+          <img id="toFlag" src="https://flagsapi.com/IN/flat/32.png" />
+          <select id="toCurrency" onchange="updateFlag('to')">
+            <option value="INR" data-flag="IN">INR - Indian Rupee</option>
+            <option value="USD" data-flag="US">USD - US Dollar</option>
+            <option value="EUR" data-flag="EU">EUR - Euro</option>
+            <option value="GBP" data-flag="GB">GBP - British Pound</option>
+            <option value="JPY" data-flag="JP">JPY - Japanese Yen</option>
+            <option value="AUD" data-flag="AU">AUD - Australian Dollar</option>
+            <option value="CAD" data-flag="CA">CAD - Canadian Dollar</option>
+            <option value="CNY" data-flag="CN">CNY - Chinese Yuan</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <button onclick="convertCurrency()">Convert</button>
+  </div>
+
+  <!-- Result -->
+  <div class="result" id="result">Result will appear here</div>
+
+  <!-- History Section -->
+  <div class="history">
+    <h2>📜 Conversion History</h2>
+    <div class="history-list" id="historyList">
+      <!-- Past conversions appear here -->
+    </div>
+  </div>
+
+  <script>
+    function toggleMode() {
+      document.body.classList.toggle("dark");
+    }
+
+    function updateFlag(type) {
+      const select = document.getElementById(type + "Currency");
+      const flagCode = select.options[select.selectedIndex].dataset.flag;
+      document.getElementById(type + "Flag").src = https//flagsapi.com/${flagCode}/flat/32.png;
+    }
+
+    async function convertCurrency() {
+      const amount = document.getElementById("amount").value;
+      const fromCurrency = document.getElementById("fromCurrency").value;
+      const toCurrency = document.getElementById("toCurrency").value;
+      const resultDiv = document.getElementById("result");
+
+      if (amount === "" || amount <= 0) {
+        resultDiv.innerText = "Please enter a valid amount.";
+        return;
+      }
+
+      try {
+        const url = https//api.exchangerate.host/convert?from=${fromCurrency}&to=${toCurrency}&amount=${amount};
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (data.result) {
+          resultDiv.innerText = $amount =$fromCurrency =$data.result.toFixed(2) =$toCurrency;
+          addToHistory(amount, fromCurrency, data.result.toFixed(2), toCurrency);
+        } else {
+          resultDiv.innerText = "Conversion failed. Try again.";
+        }
+      } catch (error) {
+        resultDiv.innerText = "Error fetching data.";
+      }
+    }
+
+    function addToHistory(amount, from, result, to) {
+      const historyList = document.getElementById("historyList");
+      const item = document.createElement("div");
+      item.classList.add("history-item");
+      item.innerText = $amount =$from =$result =$to;
+      historyList.prepend(item);
+    }
+  </script>
+</body>
+</html>
